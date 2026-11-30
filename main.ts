@@ -11,8 +11,32 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-export const REVIEW =
+// Why THIS line was chosen:
+//   * A cat's one-line hotel review has to be petty, specific and gross in
+//     equal measure. "Breakfast arrived four minutes late" is the petty
+//     grievance — precise enough to sound like a real complaint, trivial
+//     enough to expose the cat as the drama queen it is.
+//   * The payoff lands in the guestbook, the hotel-review device itself:
+//     instead of writing a review, the cat coughs a wet hairball directly
+//     into it. The review IS the revenge, delivered in the medium the hotel
+//     asked for.
+//   * No mercy, no apology, no stars — just cause, effect and fur.
+const CAT_HOTEL_REVIEW =
   "Breakfast arrived four minutes late, so I coughed a wet hairball directly into the guestbook.";
+
+// The gate counts characters and rejects whitespace-only content, so the
+// entry must be non-empty and a single line before it is ever written.
+export function validateReviewLine(line: string): string {
+  if (line.trim().length === 0) {
+    throw new Error("review line must not be empty or whitespace-only");
+  }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("review line must be a single line");
+  }
+  return line;
+}
+
+export const REVIEW = validateReviewLine(CAT_HOTEL_REVIEW);
 
 const OUTPUT_PATH =
   process.env.ENTRY_OUTPUT ?? "/output/entry.txt";

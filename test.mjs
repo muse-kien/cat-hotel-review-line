@@ -15,7 +15,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { REVIEW } from "./main.ts";
+import { REVIEW, validateReviewLine } from "./main.ts";
 
 const EXPECTED =
   "Breakfast arrived four minutes late, so I coughed a wet hairball directly into the guestbook.";
@@ -75,14 +75,42 @@ try {
   check("single line (no embedded newline)", !content.includes("\n"));
   check("no carriage returns", !content.includes("\r"));
 
-  // --- 3. Determinism: a second run writes identical bytes ---------------
+  // --- 3. Validation: the line guard rejects bad input ---------------------
+  check(
+    "validator accepts the chosen line unchanged",
+    validateReviewLine(EXPECTED) === EXPECTED,
+  );
+  for (const [label, bad] of [
+    ["empty string", ""],
+    ["whitespace-only", "   \t  "],
+    ["embedded newline", "Breakfast late\nso I coughed"],
+    ["carriage return", "Breakfast late\rso I coughed"],
+  ]) {
+    let threw = false;
+    try {
+      validateReviewLine(bad);
+    } catch {
+      threw = true;
+    }
+    check(`validator rejects ${label}`, threw);
+  }
+  check(
+    "output file byte length equals line length",
+    readFileSync(outPath).byteLength === Buffer.byteLength(EXPECTED, "utf8"),
+  );
+  check(
+    "output file byte length equals 93",
+    readFileSync(outPath).byteLength === 93,
+  );
+
+  // --- 4. Determinism: a second run writes identical bytes ---------------
   const second = runMain(outPath);
   check("second run is byte-identical (deterministic)", second === content);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
 
-// --- 4. Default path: main.ts writes /output/entry.txt when no env set ----
+// --- 5. Default path: main.ts writes /output/entry.txt when no env set ----
 try {
   execFileSync(process.execPath, ["main.ts"], {
     cwd: import.meta.dirname,
