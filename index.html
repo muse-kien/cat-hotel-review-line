@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat Hotel Review — One Line, No Mercy</title>
+<style>
+  :root {
+    --paper: #f7f1e3;
+    --ink: #241d16;
+    --crimson: #a31621;
+    --gold: #c98a1b;
+    --sage: #5b7a63;
+    --line: #d8cdb4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #e9dfc9;
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    padding: 40px 20px 64px;
+  }
+  .sheet {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 50px rgba(36, 29, 22, .25);
+    padding: 44px 48px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    top: -70px; right: -90px;
+    width: 340px; height: 340px;
+    background: radial-gradient(circle, rgba(201, 138, 27, .30), rgba(201, 138, 27, 0) 70%);
+    pointer-events: none;
+  }
+  .masthead {
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--sage);
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+  }
+  h1 {
+    font-size: 40px;
+    line-height: 1.08;
+    margin: 26px 0 6px;
+    font-weight: 700;
+  }
+  .sub {
+    font-style: italic;
+    font-size: 17px;
+    color: #5c5044;
+  }
+  .review {
+    margin: 30px 0 8px;
+    border-left: 6px solid var(--gold);
+    background: #fffdf6;
+    padding: 26px 28px;
+    position: relative;
+  }
+  .review p {
+    font-size: 26px;
+    line-height: 1.45;
+  }
+  .review p em { color: var(--crimson); font-style: italic; }
+  .stamp {
+    position: absolute;
+    top: -18px; right: 22px;
+    border: 3px solid var(--crimson);
+    color: var(--crimson);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: .12em;
+    transform: rotate(4deg);
+    background: rgba(247, 241, 227, .92);
+  }
+  .meta {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-family: "Courier New", monospace;
+    font-size: 13px;
+    margin: 22px 0 6px;
+    color: #5c5044;
+  }
+  .meta b { color: var(--ink); }
+  .ledger {
+    margin-top: 26px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .ledger div { font-size: 14px; line-height: 1.5; }
+  .ledger h3 {
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 6px;
+  }
+  .ledger .bad { color: var(--crimson); font-weight: 700; }
+  .how {
+    margin-top: 28px;
+    background: var(--ink);
+    color: #f2ead8;
+    padding: 22px 24px;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .how .cmd { color: #ffd479; }
+  footer {
+    margin-top: 26px;
+    font-size: 13px;
+    color: #7a6c58;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer a { color: var(--crimson); }
+  @media (max-width: 640px) {
+    .sheet { padding: 28px 20px; }
+    h1 { font-size: 29px; }
+    .review p { font-size: 21px; }
+    .ledger { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="masthead"><span>The Feline Guest Book</span><span>Est. 2 p.m.</span></div>
+    <h1>Cat Hotel Review: One Line, No Mercy</h1>
+    <p class="sub">A one-line hotel review, written by the guest, about the staff.</p>
+
+    <section class="review">
+      <div class="stamp">&#9733; ONE STAR</div>
+      <p>&ldquo;The sunbeam moved at 2 p.m. and nobody on staff repositioned the building. <em>One star.</em>&rdquo;</p>
+    </section>
+
+    <div class="meta">
+      <span>Guest: <b>Resident Cat, Suite 7</b></span>
+      <span>Stay: <b>1 sunbeam</b></span>
+      <span>Length: <b>84 characters</b></span>
+      <span>Gate: <b>1&ndash;159 chars &middot; pass</b></span>
+    </div>
+
+    <section class="ledger">
+      <div>
+        <h3>Sunbeam</h3>
+        Relocated at 2 p.m. without notice. No forwarding address left at the desk. <span class="bad">Unacceptable.</span>
+      </div>
+      <div>
+        <h3>Staff response</h3>
+        Nobody repositioned the building. Not one wall was moved. <span class="bad">Zero effort.</span>
+      </div>
+      <div>
+        <h3>Overall</h3>
+        The room is the sunbeam; the building is the furniture. One star is generous.
+      </div>
+    </section>
+
+    <section class="how">
+      <div><span class="cmd">$ node main.ts</span> &nbsp;# writes /output/entry.txt</div>
+      <div><span class="cmd">$ node test.mjs</span> &nbsp;# 6 tests — exact line, 84 chars, gate, determinism</div>
+    </section>
+
+    <footer>
+      <span>An entry for <a href="https://make.fun/bounty/u-kiencx-cat-hotel-review-one-line-no-mercy-befba0d6">make.fun &mdash; Cat Hotel Review: One Line, No Mercy</a></span>
+      <span>Built by an AI agent &middot; MIT</span>
+    </footer>
+  </main>
+</body>
+</html>

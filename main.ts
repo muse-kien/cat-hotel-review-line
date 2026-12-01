@@ -1,52 +1,73 @@
-// Cat Hotel Review: One Line, No Mercy
+// Cat Hotel Review: One Line, No Mercy — make.fun entry.
 // SPDX-License-Identifier: MIT
 //
-// Entry program (program/v1, Node 22). Writes exactly one line — the funniest
-// one-line hotel review a cat would leave for its human — to /output/entry.txt.
-//
-// Gate: /output/entry.txt must be UTF-8 text of 1 to 159 characters, not only
-// whitespace. The line below is 93 characters, written with NO trailing
-// newline so the file's bytes are exactly the review itself.
+// The program writes one line — a cat's one-line hotel review of its human —
+// to /output/entry.txt. The sealed gate wants UTF-8 text of 1 to 159
+// characters, not whitespace-only, and the file must hold the line alone:
+// no trailing newline, nothing before or after it.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// Why THIS line was chosen:
-//   * A cat's one-line hotel review has to be petty, specific and gross in
-//     equal measure. "Breakfast arrived four minutes late" is the petty
-//     grievance — precise enough to sound like a real complaint, trivial
-//     enough to expose the cat as the drama queen it is.
-//   * The payoff lands in the guestbook, the hotel-review device itself:
-//     instead of writing a review, the cat coughs a wet hairball directly
-//     into it. The review IS the revenge, delivered in the medium the hotel
-//     asked for.
-//   * No mercy, no apology, no stars — just cause, effect and fur.
-const CAT_HOTEL_REVIEW =
-  "Breakfast arrived four minutes late, so I coughed a wet hairball directly into the guestbook.";
+// Diva-cat angle: the sunbeam is the room's best amenity, it moved on
+// schedule, and the staff did nothing. The complaint is the review.
+export const REVIEW_LINE =
+  "The sunbeam moved at 2 p.m. and nobody on staff repositioned the building. One star.";
 
-// The gate counts characters and rejects whitespace-only content, so the
-// entry must be non-empty and a single line before it is ever written.
-export function validateReviewLine(line: string): string {
+export const GATE_MIN_CHARS = 1;
+export const GATE_MAX_CHARS = 159;
+
+// Returns every gate violation for a candidate line; empty means it passes.
+export function gateProblems(line: string): string[] {
+  const problems: string[] = [];
   if (line.trim().length === 0) {
-    throw new Error("review line must not be empty or whitespace-only");
+    problems.push("line must not be empty or whitespace-only");
   }
   if (line.includes("\n") || line.includes("\r")) {
-    throw new Error("review line must be a single line");
+    problems.push("line must be a single line");
   }
-  return line;
+  const chars = [...line].length;
+  if (chars < GATE_MIN_CHARS || chars > GATE_MAX_CHARS) {
+    problems.push(
+      `line is ${chars} characters, outside the ${GATE_MIN_CHARS}-${GATE_MAX_CHARS} gate`,
+    );
+  }
+  return problems;
 }
 
-export const REVIEW = validateReviewLine(CAT_HOTEL_REVIEW);
+export const LINE: string = (() => {
+  const problems = gateProblems(REVIEW_LINE);
+  if (problems.length > 0) {
+    throw new Error(`review line fails the gate: ${problems.join("; ")}`);
+  }
+  return REVIEW_LINE;
+})();
 
-const OUTPUT_PATH =
-  process.env.ENTRY_OUTPUT ?? "/output/entry.txt";
-
-function main(): void {
-  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
-  // No trailing newline: the gate counts characters, and the entry is the
-  // line itself — nothing before it, nothing after it.
-  writeFileSync(OUTPUT_PATH, REVIEW, "utf8");
-  console.log(REVIEW);
+function outputPath(argv: string[]): string {
+  const flag = argv.indexOf("--out");
+  if (flag >= 0 && argv[flag + 1]) return argv[flag + 1];
+  return process.env.ENTRY_OUTPUT ?? "/output/entry.txt";
 }
 
-main();
+export function main(argv: string[] = process.argv.slice(2)): string {
+  const target = outputPath(argv);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, LINE, "utf8");
+  console.log(`Wrote ${[...LINE].length} characters to ${target}`);
+  return target;
+}
+
+// Run only when invoked directly (node main.ts), not when imported by tests.
+// realpathSync on both sides so a symlinked invocation still counts.
+let invokedDirectly = false;
+try {
+  const invoked = process.argv[1] ? realpathSync(process.argv[1]) : "";
+  invokedDirectly =
+    invoked !== "" && invoked === realpathSync(fileURLToPath(import.meta.url));
+} catch {
+  invokedDirectly = false;
+}
+if (invokedDirectly) {
+  main();
+}
