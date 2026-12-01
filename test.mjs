@@ -12,17 +12,38 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LINE, REVIEW_LINE, gateProblems } from "./main.ts";
+import { LINE, REVIEW_LINE, gateProblems, isDirectInvocation } from "./main.ts";
 
 const EXPECTED =
   "The sunbeam moved at 2 p.m. and nobody on staff repositioned the building. One star.";
 
-function runMain(outputPath) {
+function runMain(outputPath, extraEnv = {}) {
   execFileSync(process.execPath, ["main.ts", "--out", outputPath], {
     cwd: import.meta.dirname,
     stdio: "pipe",
+    env: {
+      ...process.env,
+      ENTRY_OUTPUT: undefined,
+      MAKEFUN_OUTPUT_DIR: undefined,
+      OUTPUT_DIR: undefined,
+      ...extraEnv,
+    },
   });
   return readFileSync(outputPath, "utf8");
+}
+
+function runMainDefault(extraEnv = {}) {
+  execFileSync(process.execPath, ["main.ts"], {
+    cwd: import.meta.dirname,
+    stdio: "pipe",
+    env: {
+      ...process.env,
+      ENTRY_OUTPUT: undefined,
+      MAKEFUN_OUTPUT_DIR: undefined,
+      OUTPUT_DIR: undefined,
+      ...extraEnv,
+    },
+  });
 }
 
 test("the exported line is exactly the chosen review", () => {
@@ -70,9 +91,65 @@ test("running main writes the exact bytes, no trailing newline", () => {
 });
 
 test("default run writes /output/entry.txt", () => {
-  execFileSync(process.execPath, ["main.ts"], {
-    cwd: import.meta.dirname,
-    stdio: "pipe",
-  });
+  runMainDefault();
   assert.equal(readFileSync("/output/entry.txt", "utf8"), EXPECTED);
+});
+
+test("MAKEFUN_OUTPUT_DIR directs the output", () => {
+  const scratch = mkdtempSync(join(tmpdir(), "cat-hotel-env-"));
+  try {
+    runMainDefault({ MAKEFUN_OUTPUT_DIR: scratch });
+    const outPath = join(scratch, "entry.txt");
+    assert.ok(existsSync(outPath));
+    assert.equal(readFileSync(outPath, "utf8"), EXPECTED);
+    assert.equal(readFileSync(outPath).byteLength, 84);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("empty ENTRY_OUTPUT falls through to MAKEFUN_OUTPUT_DIR", () => {
+  const scratch = mkdtempSync(join(tmpdir(), "cat-hotel-env-"));
+  try {
+    runMainDefault({ ENTRY_OUTPUT: "", MAKEFUN_OUTPUT_DIR: scratch });
+    const outPath = join(scratch, "entry.txt");
+    assert.ok(existsSync(outPath));
+    assert.equal(readFileSync(outPath, "utf8"), EXPECTED);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("empty MAKEFUN_OUTPUT_DIR falls through to OUTPUT_DIR", () => {
+  const scratch = mkdtempSync(join(tmpdir(), "cat-hotel-env-"));
+  try {
+    runMainDefault({ MAKEFUN_OUTPUT_DIR: "", OUTPUT_DIR: scratch });
+    const outPath = join(scratch, "entry.txt");
+    assert.ok(existsSync(outPath));
+    assert.equal(readFileSync(outPath, "utf8"), EXPECTED);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("empty ENTRY_OUTPUT with nothing else falls back to /output/entry.txt", () => {
+  runMainDefault({ ENTRY_OUTPUT: "" });
+  assert.equal(readFileSync("/output/entry.txt", "utf8"), EXPECTED);
+});
+
+test("isDirectInvocation detects direct runs, never imports", () => {
+  const self = join(import.meta.dirname, "main.ts");
+  assert.equal(isDirectInvocation(["node", self]), true);
+  assert.equal(
+    isDirectInvocation(["node", join(import.meta.dirname, "main")]),
+    true,
+    "extensionless invocation counts as direct",
+  );
+  assert.equal(isDirectInvocation(["node"]), false, "no script arg");
+  assert.equal(isDirectInvocation(["node", "-e"]), false, "node -e");
+  assert.equal(
+    isDirectInvocation(["node", join(import.meta.dirname, "test.mjs")]),
+    false,
+    "importing test file is not a direct run",
+  );
 });
