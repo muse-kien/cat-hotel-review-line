@@ -15,7 +15,7 @@ SAGE = (91, 122, 99)
 CREAM = (255, 253, 246)
 WALL = (233, 223, 201)
 
-LINE = "The sunbeam moved at 2 p.m. and nobody on staff repositioned the building. One star."
+LINE = "The concierge billed me for the minibar mice, the drapes shredded like cheap polyester, and not one rug in the suite was expensive enough to vomit on."
 
 def font(size, bold=False):
     for path in (
@@ -54,7 +54,7 @@ def draw_cat(d, cx, cy, s, color=INK):
 def header(d, w, y=34):
     f_small = font(20, bold=True)
     d.text((48, y), "THE FELINE GUEST BOOK", font=f_small, fill=SAGE)
-    d.text((w - 48 - d.textlength("EST. 2 P.M.", font=f_small), y), "EST. 2 P.M.", font=f_small, fill=SAGE)
+    d.text((w - 48 - d.textlength("SUITE 7", font=f_small), y), "SUITE 7", font=f_small, fill=SAGE)
     d.line([(48, y + 34), (w - 48, y + 34)], fill=INK, width=3)
 
 def star_points(cx, cy, r_out, r_in, n=5, rot=-90):
@@ -68,7 +68,7 @@ def star_points(cx, cy, r_out, r_in, n=5, rot=-90):
 
 def stamp(d, x, y, scale=1.0):
     f = font(int(22 * scale), bold=True)
-    txt = "ONE STAR"
+    txt = "NO MERCY"
     tw, th = d.textlength(txt, font=f), 30 * scale
     pad = 12 * scale
     star_r = 13 * scale
@@ -81,7 +81,7 @@ def cover():
     W, H = 1280, 720
     img = Image.new("RGB", (W, H), WALL)
     d = ImageDraw.Draw(img, "RGBA")
-    # Sunbeam: warm diagonal band across the floor.
+    # Warm diagonal band across the floor.
     d.polygon([(180, 720), (620, 720), (980, 0), (540, 0)], fill=(244, 214, 130, 170))
     d.polygon([(700, 720), (860, 720), (1220, 0), (1060, 0)], fill=(244, 214, 130, 110))
     # Floor line and window frame hint.
@@ -95,7 +95,7 @@ def cover():
     f_title = font(34, bold=True)
     d.text((596, 158), "Cat Hotel Review", font=f_title, fill=INK)
     f_sub = font(22)
-    d.text((596, 206), "One line. No mercy. 84 characters.", font=f_sub, fill=(92, 80, 68))
+    d.text((596, 206), "One line. No mercy. 150 characters.", font=f_sub, fill=(92, 80, 68))
     f_body = font(30)
     lines = wrap(d, f"\u201c{LINE}\u201d", f_body, 600)
     y = 258
@@ -122,10 +122,10 @@ def detail():
     for ln in lines:
         d.text((110, y), ln, font=f_body, fill=INK)
         y += 52
-    stamp(d, 110, 380, scale=1.0)
+    stamp(d, 110, 395, scale=1.0)
     f_meta = font(22, bold=True)
-    d.text((48, 520), "SUNBEAM: MOVED 2 P.M.  ·  STAFF: MOVED NOTHING  ·  VERDICT: ONE STAR", font=f_meta, fill=SAGE)
-    d.text((48, 580), "84 characters  ·  gate 1–159  ·  node main.ts → /output/entry.txt", font=font(22), fill=(92, 80, 68))
+    d.text((48, 520), "CONCIERGE: BILLED FOR MICE  ·  DRAPES: CHEAP POLYESTER  ·  RUGS: NOT WORTH IT", font=f_meta, fill=SAGE)
+    d.text((48, 580), "150 characters  ·  gate 1–159  ·  node main.ts → /output/entry.txt", font=font(22), fill=(92, 80, 68))
     img.save(os.path.join(OUT, "detail.png"))
 
 def mobile():
@@ -146,7 +146,7 @@ def mobile():
         y += 48
     stamp(d, 84, 470, scale=1.1)
     f_meta = font(24, bold=True)
-    d.text((84, 570), "84 CHARACTERS · ONE STAR", font=f_meta, fill=SAGE)
+    d.text((84, 570), "150 CHARACTERS · NO MERCY", font=f_meta, fill=SAGE)
     img.save(os.path.join(OUT, "mobile.png"))
 
 cover()

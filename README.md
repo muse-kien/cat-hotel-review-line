@@ -8,13 +8,13 @@ A [make.fun](https://make.fun/bounty/u-kiencx-cat-hotel-review-one-line-no-mercy
 
 ## The review
 
-> The sunbeam moved at 2 p.m. and nobody on staff repositioned the building. One star.
+> The concierge billed me for the minibar mice, the drapes shredded like cheap polyester, and not one rug in the suite was expensive enough to vomit on.
 
-84 characters. The setup is the hotel's best amenity — a sunbeam — and the punch is the staff's failure to move the entire building to follow it. Pure diva-cat hospitality law: the sunbeam is the room, the building is the furniture, and one star is generous.
+150 characters. The concierge bills the cat for mice it never ordered, the drapes shred like cheap polyester, and the suite's rugs are too cheap to even vomit on — a merciless roast of the property itself, in one sentence.
 
 ## How it works
 
-`main.ts` (Node 22, no dependencies) writes exactly that one line to `/output/entry.txt` — no trailing newline, so the file's bytes are the review itself. The gate requires UTF-8 text of 1–159 characters, not whitespace-only; this entry is 84 characters.
+`main.ts` (Node 22, no dependencies) writes exactly that one line to `/output/entry.txt` — no trailing newline, so the file's bytes are the review itself. The gate requires UTF-8 text of 1–159 characters, not whitespace-only; this entry is 150 characters.
 
 ```sh
 node main.ts        # writes /output/entry.txt
@@ -27,7 +27,7 @@ node test.mjs       # runs the test suite (all must pass)
 | File | What it is |
 | --- | --- |
 | `main.ts` | The entry program: gate-checks the line, writes it to `/output/entry.txt` |
-| `test.mjs` | Tests: exact line, 84 chars / 84 bytes, no trailing newline, single line, determinism, gate rejections, default-path run |
+| `test.mjs` | Tests: exact line, 150 chars / 150 bytes, single ASCII sentence, gate rejections, byte cap, output flags, default-path run |
 | `index.html` | Static offline showcase: the review as a hotel guest-book card |
 | `screenshots/` | Rendered shots of the showcase (cover first) |
 | `LICENSE` | MIT License |
